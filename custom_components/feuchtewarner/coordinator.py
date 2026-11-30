@@ -95,9 +95,6 @@ class Raum(Messung):
         self.ansage_seit: datetime | None = None
         self.angesagt: str | None = None
         self.angesagt_um: datetime | None = None
-
-    def fenster_offen(self, hass: HomeAssistant) -> bool:
-        return any((s := hass.states.get(f)) is not None and s.state in OFFEN for f in self.fenster)
         # Ergebnisse / Zustand
         self.wandtemp: float | None = None
         self.wandfeuchte: float | None = None
@@ -105,6 +102,9 @@ class Raum(Messung):
         self.ueber_seit: datetime | None = None
         self.alarm_seit: datetime | None = None
         self.gemeldet: str | None = None
+
+    def fenster_offen(self, hass: HomeAssistant) -> bool:
+        return any((s := hass.states.get(f)) is not None and s.state in OFFEN for f in self.fenster)
 
     def berechnen(self, aussen: Messung, ziel: float, dmin: float, now: datetime) -> None:
         if not self.gueltig:
