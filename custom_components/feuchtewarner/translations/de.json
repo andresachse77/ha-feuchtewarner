@@ -1,0 +1,126 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Feuchtewarner einrichten",
+        "description": "Außensensoren und Benachrichtigung festlegen. Räume fügst du danach unter „Raum hinzufügen“ hinzu.",
+        "data": {
+          "aussen_temperatur": "Außentemperatur",
+          "aussen_luftfeuchte": "Außen-Luftfeuchte",
+          "benachrichtigen": "Push-Benachrichtigung an",
+          "ruhe_von": "Ruhezeit von",
+          "ruhe_bis": "Ruhezeit bis",
+          "verzoegerung_min": "Warnung erst nach"
+        },
+        "data_description": {
+          "benachrichtigen": "notify-Dienste, z. B. die Companion-App. Leer = keine Push-Nachrichten.",
+          "ruhe_von": "In der Ruhezeit wird nicht gemeldet; offene Warnungen kommen danach.",
+          "verzoegerung_min": "So lange muss „Lüften dringend“ bzw. „Schimmelgefahr“ anhalten, bevor gemeldet wird."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Der Feuchtewarner ist bereits eingerichtet. Räume über „Raum hinzufügen“ ergänzen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Feuchtewarner: Einstellungen",
+        "data": {
+          "aussen_temperatur": "Außentemperatur",
+          "aussen_luftfeuchte": "Außen-Luftfeuchte",
+          "benachrichtigen": "Push-Benachrichtigung an",
+          "ruhe_von": "Ruhezeit von",
+          "ruhe_bis": "Ruhezeit bis",
+          "verzoegerung_min": "Warnung erst nach"
+        },
+        "data_description": {
+          "benachrichtigen": "notify-Dienste, z. B. die Companion-App. Leer = keine Push-Nachrichten.",
+          "ruhe_von": "In der Ruhezeit wird nicht gemeldet; offene Warnungen kommen danach.",
+          "verzoegerung_min": "So lange muss „Lüften dringend“ bzw. „Schimmelgefahr“ anhalten, bevor gemeldet wird."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "raum": {
+      "entry_type": "Raum",
+      "initiate_flow": {
+        "user": "Raum hinzufügen",
+        "reconfigure": "Raum bearbeiten"
+      },
+      "step": {
+        "user": {
+          "title": "Raum hinzufügen",
+          "data": {
+            "name": "Name",
+            "temperatur": "Temperatursensor",
+            "luftfeuchte": "Feuchtesensor",
+            "modus": "Modus"
+          },
+          "data_description": {
+            "modus": "Lüften: Lüftungsempfehlung und Schimmelwarnung. Entfeuchter: meldet, wenn die Feuchte zu lange über dem Grenzwert liegt (Behälter voll?)."
+          }
+        },
+        "reconfigure": {
+          "title": "Raum bearbeiten",
+          "data": {
+            "name": "Name",
+            "temperatur": "Temperatursensor",
+            "luftfeuchte": "Feuchtesensor",
+            "modus": "Modus"
+          },
+          "data_description": {
+            "modus": "Lüften: Lüftungsempfehlung und Schimmelwarnung. Entfeuchter: meldet, wenn die Feuchte zu lange über dem Grenzwert liegt (Behälter voll?)."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Raum gespeichert."
+      }
+    }
+  },
+  "selector": {
+    "modus": {
+      "options": {
+        "lueften": "Lüften",
+        "entfeuchter": "Entfeuchter (Behälter überwachen)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "aussen_taupunkt": { "name": "Taupunkt außen" },
+      "aussen_absolute_feuchte": { "name": "Absolute Feuchte außen" },
+      "taupunkt": { "name": "Taupunkt" },
+      "absolute_feuchte": { "name": "Absolute Feuchte" },
+      "wandfeuchte": { "name": "Wandfeuchte" },
+      "empfehlung": {
+        "name": "Empfehlung",
+        "state": {
+          "ok": "OK",
+          "lueften_empfohlen": "Lüften empfohlen",
+          "lueften_dringend": "Lüften dringend",
+          "nicht_lueften": "Nicht lüften",
+          "schimmelgefahr": "Schimmelgefahr",
+          "feuchte_steigt": "Feuchte steigt",
+          "behaelter_voll": "Behälter voll?"
+        }
+      }
+    },
+    "binary_sensor": {
+      "warnung": { "name": "Warnung" }
+    },
+    "number": {
+      "ziel_rf": { "name": "Zielwert Luftfeuchte" },
+      "min_differenz": { "name": "Mindestdifferenz absolute Feuchte" },
+      "kalibrierung": { "name": "Wand-Kalibrierung" },
+      "grenzwert": { "name": "Entfeuchter-Grenzwert" },
+      "verzoegerung": { "name": "Entfeuchter-Verzögerung" }
+    },
+    "switch": {
+      "benachrichtigung": { "name": "Benachrichtigungen" }
+    }
+  }
+}

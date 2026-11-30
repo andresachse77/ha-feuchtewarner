@@ -1,0 +1,126 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Feuchtewarner",
+        "description": "Choose the outdoor sensors and notifications. Add rooms afterwards with \"Add room\".",
+        "data": {
+          "aussen_temperatur": "Outdoor temperature",
+          "aussen_luftfeuchte": "Outdoor humidity",
+          "benachrichtigen": "Push notifications to",
+          "ruhe_von": "Quiet time from",
+          "ruhe_bis": "Quiet time until",
+          "verzoegerung_min": "Warn after"
+        },
+        "data_description": {
+          "benachrichtigen": "notify services, e.g. the companion app. Empty = no push notifications.",
+          "ruhe_von": "No notifications during quiet time; pending warnings are sent afterwards.",
+          "verzoegerung_min": "How long \"ventilate urgently\" or \"mould risk\" must persist before notifying."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Feuchtewarner is already set up. Add rooms with \"Add room\"."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Feuchtewarner settings",
+        "data": {
+          "aussen_temperatur": "Outdoor temperature",
+          "aussen_luftfeuchte": "Outdoor humidity",
+          "benachrichtigen": "Push notifications to",
+          "ruhe_von": "Quiet time from",
+          "ruhe_bis": "Quiet time until",
+          "verzoegerung_min": "Warn after"
+        },
+        "data_description": {
+          "benachrichtigen": "notify services, e.g. the companion app. Empty = no push notifications.",
+          "ruhe_von": "No notifications during quiet time; pending warnings are sent afterwards.",
+          "verzoegerung_min": "How long \"ventilate urgently\" or \"mould risk\" must persist before notifying."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "raum": {
+      "entry_type": "Room",
+      "initiate_flow": {
+        "user": "Add room",
+        "reconfigure": "Edit room"
+      },
+      "step": {
+        "user": {
+          "title": "Add room",
+          "data": {
+            "name": "Name",
+            "temperatur": "Temperature sensor",
+            "luftfeuchte": "Humidity sensor",
+            "modus": "Mode"
+          },
+          "data_description": {
+            "modus": "Ventilate: ventilation advice and mould warning. Dehumidifier: warns when humidity stays above the limit too long (tank full?)."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit room",
+          "data": {
+            "name": "Name",
+            "temperatur": "Temperature sensor",
+            "luftfeuchte": "Humidity sensor",
+            "modus": "Mode"
+          },
+          "data_description": {
+            "modus": "Ventilate: ventilation advice and mould warning. Dehumidifier: warns when humidity stays above the limit too long (tank full?)."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Room saved."
+      }
+    }
+  },
+  "selector": {
+    "modus": {
+      "options": {
+        "lueften": "Ventilate",
+        "entfeuchter": "Dehumidifier (watch tank)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "aussen_taupunkt": { "name": "Outdoor dew point" },
+      "aussen_absolute_feuchte": { "name": "Outdoor absolute humidity" },
+      "taupunkt": { "name": "Dew point" },
+      "absolute_feuchte": { "name": "Absolute humidity" },
+      "wandfeuchte": { "name": "Wall humidity" },
+      "empfehlung": {
+        "name": "Recommendation",
+        "state": {
+          "ok": "OK",
+          "lueften_empfohlen": "Ventilate",
+          "lueften_dringend": "Ventilate urgently",
+          "nicht_lueften": "Do not ventilate",
+          "schimmelgefahr": "Mould risk",
+          "feuchte_steigt": "Humidity rising",
+          "behaelter_voll": "Tank full?"
+        }
+      }
+    },
+    "binary_sensor": {
+      "warnung": { "name": "Warning" }
+    },
+    "number": {
+      "ziel_rf": { "name": "Target humidity" },
+      "min_differenz": { "name": "Minimum absolute humidity difference" },
+      "kalibrierung": { "name": "Wall calibration" },
+      "grenzwert": { "name": "Dehumidifier limit" },
+      "verzoegerung": { "name": "Dehumidifier delay" }
+    },
+    "switch": {
+      "benachrichtigung": { "name": "Notifications" }
+    }
+  }
+}
