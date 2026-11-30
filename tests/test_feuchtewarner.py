@@ -222,7 +222,7 @@ async def test_optionen_aendern(hass: HomeAssistant, entry):
 
 
 # ---------------- Alexa-Ansage ----------------
-async def _ansage_entry(hass, freezer, stunde=12):
+async def _ansage_entry(hass, freezer, caplog, stunde=12):
     freezer.move_to(dt_util.as_utc(datetime(2026, 11, 30, stunde, 0, tzinfo=dt_util.get_default_time_zone())))
     setze(hass, "aussen", 2.6, 85)
     setze(hass, "az", 23.5, 58)  # Wand ~72 % -> Lüften empfohlen
@@ -234,8 +234,9 @@ async def _ansage_entry(hass, freezer, stunde=12):
         subentry_type="raum", title="Arbeitszimmer", unique_id=None)
     e = MockConfigEntry(domain=DOMAIN, title="Feuchtewarner", data={}, options=OPTIONS, subentries_data=[sub])
     e.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(e.entry_id)
+    ok = await hass.config_entries.async_setup(e.entry_id)
     await hass.async_block_till_done()
+    assert ok, f"Setup fehlgeschlagen: {e.state} {e.reason} | {caplog.text[-1500:]}"
     return e
 
 
@@ -245,9 +246,9 @@ async def _minuten(hass, freezer, m):
     await hass.async_block_till_done()
 
 
-async def test_ansage_nach_verzoegerung_einmal(hass: HomeAssistant, freezer):
+async def test_ansage_nach_verzoegerung_einmal(hass: HomeAssistant, freezer, caplog):
     alexa = async_mock_service(hass, "notify", "alexa_media")
-    e = await _ansage_entry(hass, freezer)
+    e = await _ansage_entry(hass, freezer, caplog)
     sid = sid_von(e, "Arbeitszimmer")
     assert hass.states.get(eid(hass, "sensor", f"{sid}_empfehlung")).state == "lueften_empfohlen"
     assert eid(hass, "switch", f"{sid}_ansage") is not None
@@ -267,9 +268,9 @@ async def test_ansage_nach_verzoegerung_einmal(hass: HomeAssistant, freezer):
     assert len(alexa) == 2 and "sehr feucht" in alexa[1].data["message"]
 
 
-async def test_ansage_nicht_bei_offenem_fenster_und_schalter(hass: HomeAssistant, freezer):
+async def test_ansage_nicht_bei_offenem_fenster_und_schalter(hass: HomeAssistant, freezer, caplog):
     alexa = async_mock_service(hass, "notify", "alexa_media")
-    e = await _ansage_entry(hass, freezer)
+    e = await _ansage_entry(hass, freezer, caplog)
     sid = sid_von(e, "Arbeitszimmer")
     hass.states.async_set("binary_sensor.az_fenster", "on", {"device_class": "window"})
     await _minuten(hass, freezer, 20)
@@ -285,15 +286,15 @@ async def test_ansage_nicht_bei_offenem_fenster_und_schalter(hass: HomeAssistant
     assert len(alexa) == 1
 
 
-async def test_ansage_ruhezeit(hass: HomeAssistant, freezer):
+async def test_ansage_ruhezeit(hass: HomeAssistant, freezer, caplog):
     alexa = async_mock_service(hass, "notify", "alexa_media")
-    await _ansage_entry(hass, freezer, stunde=23)
+    await _ansage_entry(hass, freezer, caplog, stunde=23)
     await _minuten(hass, freezer, 60)
     assert not alexa
 
 
-async def test_ansage_entfernen_per_bearbeiten(hass: HomeAssistant, freezer):
-    e = await _ansage_entry(hass, freezer)
+async def test_ansage_entfernen_per_bearbeiten(hass: HomeAssistant, freezer, caplog):
+    e = await _ansage_entry(hass, freezer, caplog)
     sid = sid_von(e, "Arbeitszimmer")
     res = await hass.config_entries.subentries.async_init(
         (e.entry_id, "raum"), context={"source": "reconfigure", "subentry_id": sid})
