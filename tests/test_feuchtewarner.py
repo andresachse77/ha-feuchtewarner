@@ -183,7 +183,7 @@ async def test_raum_hinzufuegen_aendern_loeschen(hass: HomeAssistant, entry):
     assert hass.states.get(eid(hass, "sensor", f"{kue}_empfehlung")).state in ("ok", "lueften_empfohlen")
 
     # Sensor tauschen + Modus wechseln
-    setze(hass, "neu", 20, 70)
+    setze(hass, "neu", 20, 62)  # über Grenzwert 60 %, Wand noch < 80 %
     res = await hass.config_entries.subentries.async_init(
         (entry.entry_id, "raum"), context={"source": "reconfigure", "subentry_id": kue})
     assert res["type"] is FlowResultType.FORM
