@@ -73,7 +73,7 @@ class FeuchtewarnerStrategy extends HTMLElement {
       if (a.quelle_temperatur) cards.push(tile(a.quelle_temperatur, "Temperatur"));
       if (a.quelle_luftfeuchte) cards.push(tile(a.quelle_luftfeuchte, "rel. Feuchte"));
       cards.push(tile(g.taupunkt, "Taupunkt"), tile(g.absolute_feuchte, "abs. Feuchte"));
-      cards.push(tile(g.wandfeuchte, "Wandfeuchte (Schimmel)", { state_content: ["state", "wandtemperatur"], ...full }));
+      cards.push(tile(g.wandfeuchte, "Wandfeuchte · Wand °C", { state_content: ["state", "wandtemperatur"], ...full }));
       cards.push({
         type: "history-graph", hours_to_show: 48, ...full,
         entities: entf
@@ -81,7 +81,7 @@ class FeuchtewarnerStrategy extends HTMLElement {
           : [{ entity: g.absolute_feuchte, name: "innen" }, { entity: hub.aussen_absolute_feuchte, name: "außen" }],
       });
       cards.push({ type: "entities", ...full, state_color: true,
-        entities: [g.benachrichtigung, g.kalibrierung, g.grenzwert, g.verzoegerung].filter(Boolean) });
+        entities: [g.benachrichtigung, g.ansage, g.kalibrierung, g.grenzwert, g.verzoegerung].filter(Boolean) });
       sections.push({ type: "grid", cards });
     }
 

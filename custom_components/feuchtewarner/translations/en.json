@@ -10,12 +10,14 @@
           "benachrichtigen": "Push notifications to",
           "ruhe_von": "Quiet time from",
           "ruhe_bis": "Quiet time until",
-          "verzoegerung_min": "Warn after"
+          "verzoegerung_min": "Warn after",
+          "ansage_wiederholen_min": "Repeat Alexa announcement every"
         },
         "data_description": {
           "benachrichtigen": "notify services, e.g. the companion app. Empty = no push notifications.",
           "ruhe_von": "No notifications during quiet time; pending warnings are sent afterwards.",
-          "verzoegerung_min": "How long \"ventilate urgently\" or \"mould risk\" must persist before notifying."
+          "verzoegerung_min": "How long \"ventilate urgently\" or \"mould risk\" must persist before notifying.",
+          "ansage_wiederholen_min": "0 = only once per occasion. Otherwise repeat while ventilation is still needed."
         }
       }
     },
@@ -33,12 +35,14 @@
           "benachrichtigen": "Push notifications to",
           "ruhe_von": "Quiet time from",
           "ruhe_bis": "Quiet time until",
-          "verzoegerung_min": "Warn after"
+          "verzoegerung_min": "Warn after",
+          "ansage_wiederholen_min": "Repeat Alexa announcement every"
         },
         "data_description": {
           "benachrichtigen": "notify services, e.g. the companion app. Empty = no push notifications.",
           "ruhe_von": "No notifications during quiet time; pending warnings are sent afterwards.",
-          "verzoegerung_min": "How long \"ventilate urgently\" or \"mould risk\" must persist before notifying."
+          "verzoegerung_min": "How long \"ventilate urgently\" or \"mould risk\" must persist before notifying.",
+          "ansage_wiederholen_min": "0 = only once per occasion. Otherwise repeat while ventilation is still needed."
         }
       }
     }
@@ -57,10 +61,14 @@
             "name": "Name",
             "temperatur": "Temperature sensor",
             "luftfeuchte": "Humidity sensor",
-            "modus": "Mode"
+            "modus": "Mode",
+            "ansage_geraete": "Alexa announcement on",
+            "fenster": "Windows/doors"
           },
           "data_description": {
-            "modus": "Ventilate: ventilation advice and mould warning. Dehumidifier: warns when humidity stays above the limit too long (tank full?)."
+            "modus": "Ventilate: ventilation advice and mould warning. Dehumidifier: warns when humidity stays above the limit too long (tank full?).",
+            "ansage_geraete": "Echo devices in the room (Alexa Media Player). Announces when to ventilate, mould risk or a full dehumidifier tank. Empty = no announcements.",
+            "fenster": "If one of them is open, nothing is announced – the room is already being ventilated."
           }
         },
         "reconfigure": {
@@ -69,10 +77,14 @@
             "name": "Name",
             "temperatur": "Temperature sensor",
             "luftfeuchte": "Humidity sensor",
-            "modus": "Mode"
+            "modus": "Mode",
+            "ansage_geraete": "Alexa announcement on",
+            "fenster": "Windows/doors"
           },
           "data_description": {
-            "modus": "Ventilate: ventilation advice and mould warning. Dehumidifier: warns when humidity stays above the limit too long (tank full?)."
+            "modus": "Ventilate: ventilation advice and mould warning. Dehumidifier: warns when humidity stays above the limit too long (tank full?).",
+            "ansage_geraete": "Echo devices in the room (Alexa Media Player). Announces when to ventilate, mould risk or a full dehumidifier tank. Empty = no announcements.",
+            "fenster": "If one of them is open, nothing is announced – the room is already being ventilated."
           }
         }
       },
@@ -91,11 +103,21 @@
   },
   "entity": {
     "sensor": {
-      "aussen_taupunkt": { "name": "Outdoor dew point" },
-      "aussen_absolute_feuchte": { "name": "Outdoor absolute humidity" },
-      "taupunkt": { "name": "Dew point" },
-      "absolute_feuchte": { "name": "Absolute humidity" },
-      "wandfeuchte": { "name": "Wall humidity" },
+      "aussen_taupunkt": {
+        "name": "Outdoor dew point"
+      },
+      "aussen_absolute_feuchte": {
+        "name": "Outdoor absolute humidity"
+      },
+      "taupunkt": {
+        "name": "Dew point"
+      },
+      "absolute_feuchte": {
+        "name": "Absolute humidity"
+      },
+      "wandfeuchte": {
+        "name": "Wall humidity"
+      },
       "empfehlung": {
         "name": "Recommendation",
         "state": {
@@ -110,17 +132,34 @@
       }
     },
     "binary_sensor": {
-      "warnung": { "name": "Warning" }
+      "warnung": {
+        "name": "Warning"
+      }
     },
     "number": {
-      "ziel_rf": { "name": "Target humidity" },
-      "min_differenz": { "name": "Minimum absolute humidity difference" },
-      "kalibrierung": { "name": "Wall calibration" },
-      "grenzwert": { "name": "Dehumidifier limit" },
-      "verzoegerung": { "name": "Dehumidifier delay" }
+      "ziel_rf": {
+        "name": "Target humidity"
+      },
+      "min_differenz": {
+        "name": "Minimum absolute humidity difference"
+      },
+      "kalibrierung": {
+        "name": "Wall calibration"
+      },
+      "grenzwert": {
+        "name": "Dehumidifier limit"
+      },
+      "verzoegerung": {
+        "name": "Dehumidifier delay"
+      }
     },
     "switch": {
-      "benachrichtigung": { "name": "Notifications" }
+      "benachrichtigung": {
+        "name": "Notifications"
+      },
+      "ansage": {
+        "name": "Alexa announcement"
+      }
     }
   }
 }

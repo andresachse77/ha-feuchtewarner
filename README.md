@@ -16,6 +16,11 @@ Alles wird in der Home-Assistant-Oberfläche eingerichtet und gepflegt, YAML ist
   wenn das Gerät selbst nicht in HA eingebunden ist.
 - **Push-Benachrichtigungen** (Companion-App o. ä.) mit Ruhezeit und Verzögerung. Bei Entwarnung wird die Nachricht
   vom Handy entfernt. Benachrichtigungen lassen sich gesamt und pro Raum abschalten.
+- **Alexa-Ansage** (optional, über [Alexa Media Player](https://github.com/alandtse/alexa_media_player)):
+  Der Echo im Raum sagt an, wenn gelüftet werden soll, bei Schimmelgefahr oder wenn der Entfeuchter-Behälter
+  voll ist, z. B. „Adrian: Bitte lüften. Etwa 10 Minuten stoßlüften, Fenster ganz auf.“
+  Es gibt keine Ansage in der Ruhezeit und keine, solange ein Fenster des Raums offen ist.
+  Standardmäßig wird einmal pro Anlass angesagt, optional mit Wiederholung.
 - **Automatisches Dashboard**: Neue Räume erscheinen von selbst.
 
 ## Installation
@@ -42,7 +47,9 @@ strategy:
 | Sensor tauschen, umbenennen, Modus ändern | beim Raum ⋮ → *Neu konfigurieren* |
 | Raum entfernen | beim Raum ⋮ → *Löschen* |
 | Raum vorübergehend abschalten | Gerät deaktivieren oder Benachrichtigung des Raums aus |
-| Außensensor, Push-Ziele, Ruhezeit | Feuchtewarner → *Konfigurieren* |
+| Alexa-Ansage einrichten (Echos, Fenster) | beim Raum ⋮ → *Neu konfigurieren* |
+| Alexa-Ansage vorübergehend aus | Schalter „Alexa-Ansage“ am Raum bzw. im Dashboard |
+| Außensensor, Push-Ziele, Ruhezeit, Ansage-Wiederholung | Feuchtewarner → *Konfigurieren* |
 | Zielwert, Mindestdifferenz, Kalibrierung, Grenzwert, Verzögerung | Regler am jeweiligen Gerät bzw. im Dashboard |
 
 ## Logik

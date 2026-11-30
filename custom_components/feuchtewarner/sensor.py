@@ -101,6 +101,9 @@ class Empfehlung(FwEntity, SensorEntity, RestoreEntity):
             if seit := last.attributes.get("ueber_grenzwert_seit"):
                 self.raum.ueber_seit = dt_util.parse_datetime(seit)
             self.raum.gemeldet = last.attributes.get("gemeldet")
+            self.raum.angesagt = last.attributes.get("angesagt")
+            if um := last.attributes.get("angesagt_um"):
+                self.raum.angesagt_um = dt_util.parse_datetime(um)
 
     @property
     def available(self) -> bool:
@@ -132,4 +135,6 @@ class Empfehlung(FwEntity, SensorEntity, RestoreEntity):
             "quelle_luftfeuchte": r.feuchte_id,
             "ueber_grenzwert_seit": r.ueber_seit.isoformat() if r.ueber_seit else None,
             "gemeldet": r.gemeldet,
+            "angesagt": r.angesagt,
+            "angesagt_um": r.angesagt_um.isoformat() if r.angesagt_um else None,
         }

@@ -13,11 +13,28 @@ from homeassistant.util import dt as dt_util
 
 from . import calc
 from .const import (
-    ALARM, CONF_AUSSEN_FEUCHTE, CONF_AUSSEN_TEMP, CONF_FEUCHTE, CONF_MODUS, CONF_NAME, CONF_NOTIFY,
-    CONF_RUHE_BIS, CONF_RUHE_VON, CONF_TEMP, CONF_VERZOEGERUNG, DOMAIN, MODUS_ENTFEUCHTER, MODUS_LUEFTEN,
+    ALARM, ANSAGE, CONF_ANSAGE, CONF_AUSSEN_FEUCHTE, CONF_AUSSEN_TEMP, CONF_FENSTER, CONF_FEUCHTE,
+    CONF_MODUS, CONF_NAME, CONF_NOTIFY, CONF_RUHE_BIS, CONF_RUHE_VON, CONF_TEMP, CONF_VERZOEGERUNG,
+    CONF_WIEDERHOLEN, DOMAIN, MODUS_ENTFEUCHTER, MODUS_LUEFTEN, ST_DRINGEND, ST_SCHIMMEL,
     ST_VOLL, STATUS_TEXT, STD_GRENZWERT, STD_KALIBRIERUNG, STD_MIN_DIFF, STD_VERZ_H, STD_VERZ_MIN,
     STD_ZIEL_RF, SUBENTRY_RAUM,
 )
+
+OFFEN = {"on", "open", "tilted", "gekippt", "offen"}
+
+
+def ansage_text(name: str, b: calc.Bewertung) -> str:
+    """Kurzer, gut sprechbarer Text für Alexa."""
+    d = b.dauer_min or 10
+    if b.status == ST_VOLL:
+        return f"{name}: Der Wasserbehälter des Entfeuchters ist vermutlich voll. Bitte leeren."
+    if b.status == ST_SCHIMMEL:
+        if b.lueften_moeglich:
+            return f"{name}: Achtung, Schimmelgefahr. Bitte jetzt etwa {d} Minuten stoßlüften und danach gut heizen."
+        return f"{name}: Achtung, Schimmelgefahr. Lüften hilft gerade nicht, bitte heizen."
+    if b.status == ST_DRINGEND:
+        return f"{name}: Die Luft ist sehr feucht. Bitte jetzt etwa {d} Minuten stoßlüften, Fenster ganz auf."
+    return f"{name}: Bitte lüften. Etwa {d} Minuten stoßlüften, Fenster ganz auf."
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -67,11 +84,20 @@ class Raum(Messung):
         self.name: str = data[CONF_NAME]
         self.modus: str = data.get(CONF_MODUS, MODUS_LUEFTEN)
         self.bereich = bereich
+        self.ansage_geraete: list[str] = list(data.get(CONF_ANSAGE) or [])
+        self.fenster: list[str] = list(data.get(CONF_FENSTER) or [])
         # Regler (werden von Number-/Switch-Entitäten wiederhergestellt)
         self.kalibrierung = STD_KALIBRIERUNG
         self.grenzwert = STD_GRENZWERT
         self.verzoegerung_h = STD_VERZ_H
         self.benachrichtigen = True
+        self.ansage = True
+        self.ansage_seit: datetime | None = None
+        self.angesagt: str | None = None
+        self.angesagt_um: datetime | None = None
+
+    def fenster_offen(self, hass: HomeAssistant) -> bool:
+        return any((s := hass.states.get(f)) is not None and s.state in OFFEN for f in self.fenster)
         # Ergebnisse / Zustand
         self.wandtemp: float | None = None
         self.wandfeuchte: float | None = None
@@ -117,6 +143,7 @@ class Feuchtewarner:
         self.ruhe_von = dt_util.parse_time(o.get(CONF_RUHE_VON, "22:00:00")) or time(22)
         self.ruhe_bis = dt_util.parse_time(o.get(CONF_RUHE_BIS, "07:00:00")) or time(7)
         self.verzoegerung_min = float(o.get(CONF_VERZOEGERUNG, STD_VERZ_MIN))
+        self.wiederholen_min = float(o.get(CONF_WIEDERHOLEN, 0))
         self.ziel_rf = STD_ZIEL_RF
         self.min_diff = STD_MIN_DIFF
         self.benachrichtigen = True
@@ -148,6 +175,8 @@ class Feuchtewarner:
                     "kalibrierung", "benachrichtigung"]
             if r.modus == MODUS_ENTFEUCHTER:
                 keys += ["grenzwert", "verzoegerung"]
+            if r.ansage_geraete:
+                keys.append("ansage")
             ids |= {f"{sid}_{k}" for k in keys}
         return ids
 
@@ -156,7 +185,7 @@ class Feuchtewarner:
     def start(self) -> None:
         quellen = {self.aussen.temp_id, self.aussen.feuchte_id}
         for r in self.raeume.values():
-            quellen |= {r.temp_id, r.feuchte_id}
+            quellen |= {r.temp_id, r.feuchte_id, *r.fenster}
         self._abmelden.append(async_track_state_change_event(self.hass, list(quellen), self._bei_aenderung))
         self._abmelden.append(async_track_time_interval(self.hass, self._bei_aenderung, timedelta(minutes=1)))
         self._gestartet = True
@@ -184,6 +213,7 @@ class Feuchtewarner:
             r.lesen(self.hass)
             r.berechnen(self.aussen, self.ziel_rf, self.min_diff, now)
         self._melden(now)
+        self._ansagen(now)
         async_dispatcher_send(self.hass, self.signal)
 
     # ---------------- Benachrichtigungen ----------------
@@ -214,6 +244,35 @@ class Feuchtewarner:
                 continue  # wird nachgeholt, sobald erlaubt
             self._senden(r, status)
             r.gemeldet = status
+
+    def _ansagen(self, now: datetime) -> None:
+        """Sprachansage über Alexa-Echos im Raum (Alexa Media Player)."""
+        for r in self.raeume.values():
+            if not r.ansage_geraete:
+                continue
+            b = r.bewertung
+            if b is None or b.status not in ANSAGE:
+                r.ansage_seit = r.angesagt = r.angesagt_um = None
+                continue
+            r.ansage_seit = r.ansage_seit or now
+            verz = 0 if b.status == ST_VOLL else self.verzoegerung_min
+            if now - r.ansage_seit < timedelta(minutes=verz):
+                continue
+            wiederholung = (self.wiederholen_min > 0 and r.angesagt_um is not None
+                            and now - r.angesagt_um >= timedelta(minutes=self.wiederholen_min))
+            if r.angesagt == b.status and not wiederholung:
+                continue
+            if not (self.benachrichtigen and r.ansage) or self._ruhezeit(now) or r.fenster_offen(self.hass):
+                continue
+            if not self.hass.services.has_service("notify", "alexa_media"):
+                _LOGGER.warning("Alexa-Ansage nicht möglich: notify.alexa_media fehlt (Alexa Media Player)")
+                continue
+            self.hass.async_create_task(self.hass.services.async_call(
+                "notify", "alexa_media",
+                {"message": ansage_text(r.name, b), "target": list(r.ansage_geraete),
+                 "data": {"type": "announce"}},
+                blocking=False))
+            r.angesagt, r.angesagt_um = b.status, now
 
     def _senden(self, r: Raum, status: str | None) -> None:
         tag = f"{DOMAIN}_{r.sid}"

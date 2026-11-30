@@ -10,12 +10,14 @@
           "benachrichtigen": "Push-Benachrichtigung an",
           "ruhe_von": "Ruhezeit von",
           "ruhe_bis": "Ruhezeit bis",
-          "verzoegerung_min": "Warnung erst nach"
+          "verzoegerung_min": "Warnung erst nach",
+          "ansage_wiederholen_min": "Alexa-Ansage wiederholen alle"
         },
         "data_description": {
           "benachrichtigen": "notify-Dienste, z. B. die Companion-App. Leer = keine Push-Nachrichten.",
           "ruhe_von": "In der Ruhezeit wird nicht gemeldet; offene Warnungen kommen danach.",
-          "verzoegerung_min": "So lange muss „Lüften dringend“ bzw. „Schimmelgefahr“ anhalten, bevor gemeldet wird."
+          "verzoegerung_min": "So lange muss „Lüften dringend“ bzw. „Schimmelgefahr“ anhalten, bevor gemeldet wird.",
+          "ansage_wiederholen_min": "0 = nur einmal pro Lüftungs-Anlass. Sonst wird wiederholt, solange gelüftet werden sollte."
         }
       }
     },
@@ -33,12 +35,14 @@
           "benachrichtigen": "Push-Benachrichtigung an",
           "ruhe_von": "Ruhezeit von",
           "ruhe_bis": "Ruhezeit bis",
-          "verzoegerung_min": "Warnung erst nach"
+          "verzoegerung_min": "Warnung erst nach",
+          "ansage_wiederholen_min": "Alexa-Ansage wiederholen alle"
         },
         "data_description": {
           "benachrichtigen": "notify-Dienste, z. B. die Companion-App. Leer = keine Push-Nachrichten.",
           "ruhe_von": "In der Ruhezeit wird nicht gemeldet; offene Warnungen kommen danach.",
-          "verzoegerung_min": "So lange muss „Lüften dringend“ bzw. „Schimmelgefahr“ anhalten, bevor gemeldet wird."
+          "verzoegerung_min": "So lange muss „Lüften dringend“ bzw. „Schimmelgefahr“ anhalten, bevor gemeldet wird.",
+          "ansage_wiederholen_min": "0 = nur einmal pro Lüftungs-Anlass. Sonst wird wiederholt, solange gelüftet werden sollte."
         }
       }
     }
@@ -57,10 +61,14 @@
             "name": "Name",
             "temperatur": "Temperatursensor",
             "luftfeuchte": "Feuchtesensor",
-            "modus": "Modus"
+            "modus": "Modus",
+            "ansage_geraete": "Alexa-Ansage auf",
+            "fenster": "Fenster/Türen"
           },
           "data_description": {
-            "modus": "Lüften: Lüftungsempfehlung und Schimmelwarnung. Entfeuchter: meldet, wenn die Feuchte zu lange über dem Grenzwert liegt (Behälter voll?)."
+            "modus": "Lüften: Lüftungsempfehlung und Schimmelwarnung. Entfeuchter: meldet, wenn die Feuchte zu lange über dem Grenzwert liegt (Behälter voll?).",
+            "ansage_geraete": "Echo-Geräte im Raum (Alexa Media Player). Sagt an, wenn gelüftet werden soll, Schimmelgefahr besteht oder der Entfeuchter-Behälter voll ist. Leer = keine Ansage.",
+            "fenster": "Ist eines davon offen, wird nichts angesagt – es wird ja schon gelüftet."
           }
         },
         "reconfigure": {
@@ -69,10 +77,14 @@
             "name": "Name",
             "temperatur": "Temperatursensor",
             "luftfeuchte": "Feuchtesensor",
-            "modus": "Modus"
+            "modus": "Modus",
+            "ansage_geraete": "Alexa-Ansage auf",
+            "fenster": "Fenster/Türen"
           },
           "data_description": {
-            "modus": "Lüften: Lüftungsempfehlung und Schimmelwarnung. Entfeuchter: meldet, wenn die Feuchte zu lange über dem Grenzwert liegt (Behälter voll?)."
+            "modus": "Lüften: Lüftungsempfehlung und Schimmelwarnung. Entfeuchter: meldet, wenn die Feuchte zu lange über dem Grenzwert liegt (Behälter voll?).",
+            "ansage_geraete": "Echo-Geräte im Raum (Alexa Media Player). Sagt an, wenn gelüftet werden soll, Schimmelgefahr besteht oder der Entfeuchter-Behälter voll ist. Leer = keine Ansage.",
+            "fenster": "Ist eines davon offen, wird nichts angesagt – es wird ja schon gelüftet."
           }
         }
       },
@@ -91,11 +103,21 @@
   },
   "entity": {
     "sensor": {
-      "aussen_taupunkt": { "name": "Taupunkt außen" },
-      "aussen_absolute_feuchte": { "name": "Absolute Feuchte außen" },
-      "taupunkt": { "name": "Taupunkt" },
-      "absolute_feuchte": { "name": "Absolute Feuchte" },
-      "wandfeuchte": { "name": "Wandfeuchte" },
+      "aussen_taupunkt": {
+        "name": "Taupunkt außen"
+      },
+      "aussen_absolute_feuchte": {
+        "name": "Absolute Feuchte außen"
+      },
+      "taupunkt": {
+        "name": "Taupunkt"
+      },
+      "absolute_feuchte": {
+        "name": "Absolute Feuchte"
+      },
+      "wandfeuchte": {
+        "name": "Wandfeuchte"
+      },
       "empfehlung": {
         "name": "Empfehlung",
         "state": {
@@ -110,17 +132,34 @@
       }
     },
     "binary_sensor": {
-      "warnung": { "name": "Warnung" }
+      "warnung": {
+        "name": "Warnung"
+      }
     },
     "number": {
-      "ziel_rf": { "name": "Zielwert Luftfeuchte" },
-      "min_differenz": { "name": "Mindestdifferenz absolute Feuchte" },
-      "kalibrierung": { "name": "Wand-Kalibrierung" },
-      "grenzwert": { "name": "Entfeuchter-Grenzwert" },
-      "verzoegerung": { "name": "Entfeuchter-Verzögerung" }
+      "ziel_rf": {
+        "name": "Zielwert Luftfeuchte"
+      },
+      "min_differenz": {
+        "name": "Mindestdifferenz absolute Feuchte"
+      },
+      "kalibrierung": {
+        "name": "Wand-Kalibrierung"
+      },
+      "grenzwert": {
+        "name": "Entfeuchter-Grenzwert"
+      },
+      "verzoegerung": {
+        "name": "Entfeuchter-Verzögerung"
+      }
     },
     "switch": {
-      "benachrichtigung": { "name": "Benachrichtigungen" }
+      "benachrichtigung": {
+        "name": "Benachrichtigungen"
+      },
+      "ansage": {
+        "name": "Alexa-Ansage"
+      }
     }
   }
 }

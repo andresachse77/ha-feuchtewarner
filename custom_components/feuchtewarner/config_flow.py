@@ -15,9 +15,9 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
-    CONF_AUSSEN_FEUCHTE, CONF_AUSSEN_TEMP, CONF_FEUCHTE, CONF_MODUS, CONF_NAME, CONF_NOTIFY,
-    CONF_RUHE_BIS, CONF_RUHE_VON, CONF_TEMP, CONF_VERZOEGERUNG, DOMAIN, MODI, MODUS_LUEFTEN,
-    STD_VERZ_MIN, SUBENTRY_RAUM,
+    CONF_ANSAGE, CONF_AUSSEN_FEUCHTE, CONF_AUSSEN_TEMP, CONF_FENSTER, CONF_FEUCHTE, CONF_MODUS,
+    CONF_NAME, CONF_NOTIFY, CONF_RUHE_BIS, CONF_RUHE_VON, CONF_TEMP, CONF_VERZOEGERUNG,
+    CONF_WIEDERHOLEN, DOMAIN, MODI, MODUS_LUEFTEN, STD_VERZ_MIN, SUBENTRY_RAUM,
 )
 
 TEMP = EntitySelector(EntitySelectorConfig(domain="sensor", device_class="temperature"))
@@ -38,6 +38,8 @@ def _hub_schema(hass: HomeAssistant) -> vol.Schema:
         vol.Required(CONF_RUHE_BIS, default="07:00:00"): TimeSelector(),
         vol.Required(CONF_VERZOEGERUNG, default=STD_VERZ_MIN): NumberSelector(NumberSelectorConfig(
             min=0, max=240, step=5, unit_of_measurement="min", mode=NumberSelectorMode.BOX)),
+        vol.Required(CONF_WIEDERHOLEN, default=0): NumberSelector(NumberSelectorConfig(
+            min=0, max=240, step=5, unit_of_measurement="min", mode=NumberSelectorMode.BOX)),
     })
 
 
@@ -47,6 +49,10 @@ RAUM_SCHEMA = vol.Schema({
     vol.Required(CONF_FEUCHTE): FEUCHTE,
     vol.Required(CONF_MODUS, default=MODUS_LUEFTEN): SelectSelector(SelectSelectorConfig(
         options=MODI, translation_key=CONF_MODUS, mode=SelectSelectorMode.LIST)),
+    vol.Optional(CONF_ANSAGE): EntitySelector(EntitySelectorConfig(
+        domain="media_player", integration="alexa_media", multiple=True)),
+    vol.Optional(CONF_FENSTER): EntitySelector(EntitySelectorConfig(
+        domain="binary_sensor", device_class=["window", "door", "opening"], multiple=True)),
 })
 
 

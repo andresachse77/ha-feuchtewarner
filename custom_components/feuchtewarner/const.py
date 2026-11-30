@@ -1,7 +1,7 @@
 """Konstanten für den Feuchtewarner."""
 
 DOMAIN = "feuchtewarner"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 # Hub-Optionen
 CONF_AUSSEN_TEMP = "aussen_temperatur"
@@ -10,6 +10,7 @@ CONF_NOTIFY = "benachrichtigen"
 CONF_RUHE_VON = "ruhe_von"
 CONF_RUHE_BIS = "ruhe_bis"
 CONF_VERZOEGERUNG = "verzoegerung_min"
+CONF_WIEDERHOLEN = "ansage_wiederholen_min"
 
 # Raum (Subentry)
 SUBENTRY_RAUM = "raum"
@@ -17,6 +18,8 @@ CONF_NAME = "name"
 CONF_TEMP = "temperatur"
 CONF_FEUCHTE = "luftfeuchte"
 CONF_MODUS = "modus"
+CONF_ANSAGE = "ansage_geraete"   # Alexa-Echos (media_player) für Sprachansagen
+CONF_FENSTER = "fenster"         # Fenster-/Türsensoren: offen = keine Ansage
 MODUS_LUEFTEN = "lueften"
 MODUS_ENTFEUCHTER = "entfeuchter"
 MODI = [MODUS_LUEFTEN, MODUS_ENTFEUCHTER]
@@ -31,6 +34,7 @@ ST_STEIGT = "feuchte_steigt"
 ST_VOLL = "behaelter_voll"
 STATUS = [ST_OK, ST_EMPFOHLEN, ST_DRINGEND, ST_NICHT, ST_SCHIMMEL, ST_STEIGT, ST_VOLL]
 ALARM = {ST_DRINGEND, ST_SCHIMMEL, ST_VOLL}
+ANSAGE = {ST_EMPFOHLEN, ST_DRINGEND, ST_SCHIMMEL, ST_VOLL}
 STATUS_TEXT = {
     ST_OK: "OK",
     ST_EMPFOHLEN: "Lüften empfohlen",

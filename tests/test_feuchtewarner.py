@@ -219,3 +219,85 @@ async def test_optionen_aendern(hass: HomeAssistant, entry):
     await hass.async_block_till_done()
     st = hass.states.get(eid(hass, "sensor", f"{entry.entry_id}_aussen_taupunkt"))
     assert st.attributes["quelle_temperatur"] == "sensor.wetter_t"
+
+
+# ---------------- Alexa-Ansage ----------------
+async def _ansage_entry(hass, freezer, stunde=12):
+    freezer.move_to(dt_util.as_utc(datetime(2026, 11, 30, stunde, 0, tzinfo=dt_util.get_default_time_zone())))
+    setze(hass, "aussen", 2.6, 85)
+    setze(hass, "az", 23.5, 58)  # Wand ~72 % -> Lüften empfohlen
+    hass.states.async_set("binary_sensor.az_fenster", "off", {"device_class": "window"})
+    sub = ConfigSubentryData(
+        data={"name": "Arbeitszimmer", "temperatur": "sensor.az_t", "luftfeuchte": "sensor.az_h",
+              "modus": "lueften", "ansage_geraete": ["media_player.echo_az"],
+              "fenster": ["binary_sensor.az_fenster"]},
+        subentry_type="raum", title="Arbeitszimmer", unique_id=None)
+    e = MockConfigEntry(domain=DOMAIN, title="Feuchtewarner", data={}, options=OPTIONS, subentries_data=[sub])
+    e.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(e.entry_id)
+    await hass.async_block_till_done()
+    return e
+
+
+async def _minuten(hass, freezer, m):
+    freezer.tick(timedelta(minutes=m))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+
+async def test_ansage_nach_verzoegerung_einmal(hass: HomeAssistant, freezer):
+    alexa = async_mock_service(hass, "notify", "alexa_media")
+    e = await _ansage_entry(hass, freezer)
+    sid = sid_von(e, "Arbeitszimmer")
+    assert hass.states.get(eid(hass, "sensor", f"{sid}_empfehlung")).state == "lueften_empfohlen"
+    assert eid(hass, "switch", f"{sid}_ansage") is not None
+    await _minuten(hass, freezer, 10)
+    assert not alexa  # Verzögerung 15 min läuft noch
+    await _minuten(hass, freezer, 6)
+    assert len(alexa) == 1
+    assert alexa[0].data["target"] == ["media_player.echo_az"]
+    assert alexa[0].data["data"]["type"] == "announce"
+    assert alexa[0].data["message"].startswith("Arbeitszimmer: Bitte lüften")
+    await _minuten(hass, freezer, 60)
+    assert len(alexa) == 1  # ohne Wiederholung nur einmal
+    # Eskalation auf "dringend" -> neue Ansage
+    setze(hass, "az", 23.5, 71)
+    await hass.async_block_till_done()
+    await _minuten(hass, freezer, 1)
+    assert len(alexa) == 2 and "sehr feucht" in alexa[1].data["message"]
+
+
+async def test_ansage_nicht_bei_offenem_fenster_und_schalter(hass: HomeAssistant, freezer):
+    alexa = async_mock_service(hass, "notify", "alexa_media")
+    e = await _ansage_entry(hass, freezer)
+    sid = sid_von(e, "Arbeitszimmer")
+    hass.states.async_set("binary_sensor.az_fenster", "on", {"device_class": "window"})
+    await _minuten(hass, freezer, 20)
+    assert not alexa  # Fenster offen
+    hass.states.async_set("binary_sensor.az_fenster", "off", {"device_class": "window"})
+    await hass.services.async_call("switch", "turn_off", {"entity_id": eid(hass, "switch", f"{sid}_ansage")},
+                                   blocking=True)
+    await _minuten(hass, freezer, 5)
+    assert not alexa  # Ansage abgeschaltet
+    await hass.services.async_call("switch", "turn_on", {"entity_id": eid(hass, "switch", f"{sid}_ansage")},
+                                   blocking=True)
+    await hass.async_block_till_done()
+    assert len(alexa) == 1
+
+
+async def test_ansage_ruhezeit(hass: HomeAssistant, freezer):
+    alexa = async_mock_service(hass, "notify", "alexa_media")
+    await _ansage_entry(hass, freezer, stunde=23)
+    await _minuten(hass, freezer, 60)
+    assert not alexa
+
+
+async def test_ansage_entfernen_per_bearbeiten(hass: HomeAssistant, freezer):
+    e = await _ansage_entry(hass, freezer)
+    sid = sid_von(e, "Arbeitszimmer")
+    res = await hass.config_entries.subentries.async_init(
+        (e.entry_id, "raum"), context={"source": "reconfigure", "subentry_id": sid})
+    await hass.config_entries.subentries.async_configure(res["flow_id"], {
+        "name": "Arbeitszimmer", "temperatur": "sensor.az_t", "luftfeuchte": "sensor.az_h", "modus": "lueften"})
+    await hass.async_block_till_done()
+    assert eid(hass, "switch", f"{sid}_ansage") is None
