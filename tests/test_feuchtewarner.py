@@ -262,7 +262,7 @@ async def test_ansage_nach_verzoegerung_einmal(hass: HomeAssistant, freezer, cap
     await _minuten(hass, freezer, 60)
     assert len(alexa) == 1  # ohne Wiederholung nur einmal
     # Eskalation auf "dringend" -> neue Ansage
-    setze(hass, "az", 23.5, 71)
+    setze(hass, "az", 23.5, 64)  # Wand ~79 % -> dringend
     await hass.async_block_till_done()
     await _minuten(hass, freezer, 1)
     assert len(alexa) == 2 and "sehr feucht" in alexa[1].data["message"]
