@@ -1,9 +1,9 @@
 {
   "domain": "feuchtewarner",
   "name": "Feuchtewarner",
+  "after_dependencies": ["frontend", "http"],
   "codeowners": ["@andresachse77"],
   "config_flow": true,
-  "after_dependencies": ["frontend", "http"],
   "documentation": "https://github.com/andresachse77/ha-feuchtewarner",
   "integration_type": "service",
   "iot_class": "calculated",
